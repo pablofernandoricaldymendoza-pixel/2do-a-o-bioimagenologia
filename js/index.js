@@ -6,11 +6,17 @@ const ITEMS = [
     badge: 'Destacado',
     featured: true,
     icon: `
-      <g class="review-book">
-        <path d="M4 18V6a2 2 0 0 1 2-2h5v14H6a2 2 0 0 0-2 2z"/>
-        <path d="M20 18V6a2 2 0 0 0-2-2h-5v14h5a2 2 0 0 1 2 2z"/>
+      <g class="mc-page-left">
+        <path d="M12 5.5c-2.5-1.5-5.5-1.5-8 0v12.5c2.5-1.5 5.5-1.5 8 0z" fill="rgba(255,36,77,0.16)"/>
+        <line x1="6.5" y1="9" x2="9.5" y2="9"/>
+        <line x1="6.5" y1="12" x2="9.5" y2="12"/>
       </g>
-      <path class="review-spark" d="M12 1v2M7 2.5l1.2 1.2M17 2.5l-1.2 1.2"/>
+      <g class="mc-page-right">
+        <path d="M12 5.5c2.5-1.5 5.5-1.5 8 0v12.5c-2.5-1.5-5.5-1.5-8 0z" fill="rgba(255,245,247,0.08)"/>
+        <line x1="14.5" y1="9" x2="17.5" y2="9"/>
+        <line x1="14.5" y1="12" x2="17.5" y2="12"/>
+      </g>
+      <polygon class="mc-gem" points="12,2.5 14.5,5 12,7.5 9.5,5"/>
     `
   },
   {
@@ -66,42 +72,56 @@ const ITEMS = [
     name: 'Mamodenso',
     path: './mamodenso/',
     category: 'materia',
-    badge: 'Materia',
+    badge: 'Mamografía',
     icon: `
-      <circle cx="12" cy="12" r="8.5" opacity="0.45"/>
-      <circle class="mamo-ring" cx="12" cy="12" r="5"/>
-      <circle cx="12" cy="12" r="1.8" fill="#ff476c" stroke="none"/>
+      <line x1="4" y1="20" x2="20" y2="20"/>
+      <line x1="17" y1="3.5" x2="17" y2="20"/>
+      <path class="mamo-arm" d="M17 6.5l-7.5 3.5"/>
+      <path d="M6.5 17.5c0-3.2 2-5.5 4.8-5.5 1.7 0 2.7 1 2.7 2.4v3.1z" fill="rgba(255,71,108,0.22)"/>
+      <line class="mamo-beam" x1="10.5" y1="10" x2="10.5" y2="14.5"/>
     `
   },
   {
     name: 'Patología',
     path: './patologia/',
     category: 'materia',
-    badge: 'Materia',
+    badge: 'Virus',
     icon: `
-      <g class="path-cell">
-        <circle cx="12" cy="12" r="6"/>
-        <path d="M12 2.5v3.5M12 18v3.5M2.5 12H6M18 12h3.5M5.3 5.3l2.4 2.4M16.3 16.3l2.4 2.4M18.7 5.3l-2.4 2.4M7.7 16.3l-2.4 2.4"/>
+      <g class="virus-core">
+        <circle cx="12" cy="12" r="4.8"/>
+        <line x1="12" y1="3" x2="12" y2="7.2"/><circle class="virus-dot" cx="12" cy="2.6" r="1.4"/>
+        <line x1="12" y1="16.8" x2="12" y2="21"/><circle class="virus-dot" cx="12" cy="21.4" r="1.4"/>
+        <line x1="3" y1="12" x2="7.2" y2="12"/><circle class="virus-dot" cx="2.6" cy="12" r="1.4"/>
+        <line x1="16.8" y1="12" x2="21" y2="12"/><circle class="virus-dot" cx="21.4" cy="12" r="1.4"/>
+        <line x1="5.6" y1="5.6" x2="8.6" y2="8.6"/><circle class="virus-dot" cx="5.2" cy="5.2" r="1.3"/>
+        <line x1="15.4" y1="15.4" x2="18.4" y2="18.4"/><circle class="virus-dot" cx="18.8" cy="18.8" r="1.3"/>
+        <line x1="18.4" y1="5.6" x2="15.4" y2="8.6"/><circle class="virus-dot" cx="18.8" cy="5.2" r="1.3"/>
+        <line x1="8.6" y1="15.4" x2="5.6" y2="18.4"/><circle class="virus-dot" cx="5.2" cy="18.8" r="1.3"/>
       </g>
-      <circle class="path-dot" cx="12" cy="12" r="2.2"/>
     `
   },
   {
     name: 'Radio 1',
     path: './radio1/',
     category: 'materia',
-    badge: 'Materia',
+    badge: 'Bucky Mural',
     icon: `
-      <circle cx="12" cy="12" r="2" fill="#ff476c" stroke="none"/>
-      <path class="radio-wave" d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4"/>
-      <path class="radio-wave radio-wave-outer" d="M19.2 4.8a10.2 10.2 0 0 1 0 14.4M4.8 19.2a10.2 10.2 0 0 1 0-14.4"/>
+      <rect x="18.5" y="3.5" width="2.4" height="17" rx="0.8" fill="rgba(255,71,108,0.35)"/>
+      <g class="bucky-patient">
+        <circle cx="12.5" cy="6.2" r="2"/>
+        <line x1="12.5" y1="8.5" x2="12.5" y2="15"/>
+        <line x1="12.5" y1="10.2" x2="17.8" y2="10.2"/>
+        <line x1="12.5" y1="15" x2="10.2" y2="20.5"/>
+        <line x1="12.5" y1="15" x2="14.8" y2="20.5"/>
+      </g>
+      <path class="bucky-beam" d="M3 8.5l15 3.5-15 3.5" opacity="0.5"/>
     `
   },
   {
     name: 'Radiobio / Bioqui',
     path: './radiobio/bioqui/',
     category: 'materia',
-    badge: 'Subcarpeta',
+    badge: 'Radiobio',
     icon: `
       <g class="dna-strand">
         <path d="M7 3c0 5 10 5 10 9s-10 4-10 9"/>
@@ -109,6 +129,8 @@ const ITEMS = [
         <line x1="8.5" y1="6.5" x2="15.5" y2="6.5"/>
         <line x1="8.5" y1="17.5" x2="15.5" y2="17.5"/>
       </g>
+      <path class="photon-hit" d="M16 7l-4 5"/>
+      <circle class="photon-burst" cx="12" cy="12" r="2.6"/>
     `
   },
   {
@@ -127,6 +149,7 @@ const searchInput = document.getElementById('search-input');
 const filterButtons = document.querySelectorAll('.filter-pill[data-filter]');
 const toggleFxBtn = document.getElementById('toggle-fx');
 const mobileNavBtns = document.querySelectorAll('.mobile-nav .nav-btn');
+const cursor = document.getElementById('custom-cursor');
 
 let activeFilter = 'all';
 let fxEnabled = true;
@@ -159,6 +182,37 @@ function renderCards() {
     `
     )
     .join('');
+
+  bindCursorHover();
+}
+
+function bindCursorHover() {
+  if (!cursor) return;
+  document.querySelectorAll('a, button, input').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('active'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('active'));
+  });
+}
+
+if (cursor && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  let targetX = -100;
+  let targetY = -100;
+  let currentX = -100;
+  let currentY = -100;
+
+  window.addEventListener('mousemove', e => {
+    targetX = e.clientX;
+    targetY = e.clientY;
+  });
+
+  function trackCursor() {
+    currentX += (targetX - currentX) * 0.22;
+    currentY += (targetY - currentY) * 0.22;
+    cursor.style.left = `${currentX}px`;
+    cursor.style.top = `${currentY}px`;
+    requestAnimationFrame(trackCursor);
+  }
+  trackCursor();
 }
 
 filterButtons.forEach(btn => {

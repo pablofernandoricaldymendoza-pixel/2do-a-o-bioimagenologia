@@ -25,6 +25,8 @@ html {
   scroll-behavior: smooth;
   background: var(--bg);
   color: var(--text);
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 body {
@@ -36,6 +38,54 @@ body {
     radial-gradient(circle at 10% 70%, rgba(225, 6, 44, 0.14), transparent 45%),
     var(--bg);
   overflow-x: hidden;
+  max-width: 100%;
+}
+
+#custom-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--crimson-neon);
+  box-shadow: 0 0 14px var(--crimson-glow), inset 0 0 6px rgba(255, 71, 108, 0.5);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  transition: width 0.18s ease, height 0.18s ease, background 0.18s ease, opacity 0.2s ease;
+}
+
+#custom-cursor::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff5f7;
+  transform: translate(-50%, -50%);
+}
+
+#custom-cursor.active {
+  width: 36px;
+  height: 36px;
+  background: rgba(255, 36, 77, 0.18);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body,
+  a,
+  button,
+  input {
+    cursor: none;
+  }
+
+  #custom-cursor {
+    opacity: 1;
+  }
 }
 
 #ember-canvas {
@@ -114,16 +164,18 @@ body {
 
 .hero-title {
   font-family: var(--font-display);
-  font-size: clamp(2.1rem, 6.2vw, 3.8rem);
+  font-size: clamp(1.55rem, 4.6vw, 3.15rem);
   font-weight: 800;
-  letter-spacing: 0.16em;
-  line-height: 1.1;
+  letter-spacing: 0.12em;
+  line-height: 1.15;
   text-shadow: 0 0 20px rgba(255, 36, 77, 0.25);
+  animation: titleFloat 3.6s ease-in-out infinite;
 }
 
 .hero-title span {
   color: var(--crimson-neon);
-  text-shadow: 0 0 28px var(--crimson-glow), 0 0 8px var(--crimson-bright);
+  text-shadow: 0 0 28px var(--crimson-glow), 0 0 10px var(--crimson-bright);
+  animation: neonFlicker 4.5s infinite;
 }
 
 .hero-subtitle {
@@ -142,11 +194,14 @@ body {
   align-items: center;
   justify-content: space-between;
   margin-bottom: clamp(1.25rem, 3vw, 2rem);
+  width: 100%;
+  min-width: 0;
 }
 
 .search-box {
   position: relative;
   flex: 1 1 280px;
+  min-width: 0;
 }
 
 .search-icon {
@@ -184,19 +239,16 @@ body {
 
 .filter-bar {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  overflow-x: auto;
-  scrollbar-width: none;
+  max-width: 100%;
+  min-width: 0;
   padding-bottom: 2px;
-}
-
-.filter-bar::-webkit-scrollbar {
-  display: none;
 }
 
 .filter-pill {
   min-height: 44px;
-  padding: 0 1.1rem;
+  padding: 0 1.05rem;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: rgba(20, 8, 14, 0.88);
@@ -227,6 +279,7 @@ body {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(0.95rem, 2.2vw, 1.45rem);
+  width: 100%;
 }
 
 .card {
@@ -237,6 +290,7 @@ body {
   gap: 1.15rem;
   padding: 1.45rem;
   min-height: 175px;
+  min-width: 0;
   border-radius: 16px;
   border: 1px solid var(--border);
   background: linear-gradient(160deg, rgba(30, 10, 19, 0.94), rgba(10, 4, 8, 0.98));
@@ -374,6 +428,22 @@ body {
   display: none;
 }
 
+.mc-page-left {
+  transform-origin: 12px 12px;
+  animation: mcFlipLeft 1.9s ease-in-out infinite;
+}
+
+.mc-page-right {
+  transform-origin: 12px 12px;
+  animation: mcFlipRight 1.9s ease-in-out infinite;
+}
+
+.mc-gem {
+  stroke: var(--crimson-neon);
+  fill: rgba(255, 36, 77, 0.35);
+  animation: mcGemGlow 1.5s ease-in-out infinite alternate;
+}
+
 .xray-arm {
   transform-origin: 12px 10px;
   animation: xrayWave 2.4s ease-in-out infinite;
@@ -412,36 +482,51 @@ body {
   animation: ecgDraw 1.8s linear infinite;
 }
 
-.mamo-ring {
+.mamo-arm {
+  transform-origin: 17px 9px;
+  animation: mamoPress 2.1s ease-in-out infinite;
+}
+
+.mamo-beam {
   stroke: var(--crimson-neon);
-  transform-origin: center;
-  animation: mamoPulse 2s ease-in-out infinite;
+  stroke-dasharray: 3 3;
+  animation: waveFade 1.4s ease-in-out infinite;
 }
 
-.path-cell {
+.virus-core {
   transform-origin: center;
-  animation: spin 8s linear infinite;
+  animation: virusSpin 9s linear infinite;
 }
 
-.path-dot {
+.virus-dot {
   fill: var(--crimson-neon);
   stroke: none;
   animation: coreGlow 1.2s ease-in-out infinite alternate;
 }
 
-.radio-wave {
-  stroke: var(--crimson-neon);
-  animation: waveFade 1.8s ease-in-out infinite;
+.bucky-patient {
+  animation: buckyAlign 2.4s ease-in-out infinite;
 }
 
-.radio-wave-outer {
-  animation-delay: 0.45s;
+.bucky-beam {
+  stroke: var(--crimson-neon);
+  animation: buckyPulse 1.6s ease-in-out infinite;
 }
 
 .dna-strand {
   stroke: var(--crimson-neon);
   transform-origin: center;
-  animation: dnaSway 2.6s ease-in-out infinite;
+  animation: dnaSway 2.8s ease-in-out infinite;
+}
+
+.photon-hit {
+  stroke: #fff5f7;
+  animation: photonStrike 1.5s ease-in-out infinite;
+}
+
+.photon-burst {
+  stroke: var(--crimson-neon);
+  animation: photonBurst 1.5s ease-in-out infinite;
 }
 
 .star-spin {
@@ -449,16 +534,6 @@ body {
   fill: rgba(255, 36, 77, 0.25);
   transform-origin: center;
   animation: starPulse 2.4s ease-in-out infinite;
-}
-
-.review-book {
-  transform-origin: center bottom;
-  animation: bookFloat 2.6s ease-in-out infinite;
-}
-
-.review-spark {
-  stroke: var(--crimson-neon);
-  animation: waveFade 1.4s ease-in-out infinite;
 }
 
 @media (max-width: 900px) {
@@ -480,6 +555,24 @@ body {
   .search-box {
     flex: none;
     width: 100%;
+  }
+
+  .filter-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    width: 100%;
+  }
+
+  .filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-pill {
+    flex: 0 0 auto;
+    padding: 0 0.85rem;
+    font-size: 0.88rem;
   }
 
   .grid {
@@ -564,6 +657,33 @@ body {
   to { filter: drop-shadow(0 0 16px var(--crimson-neon)); }
 }
 
+@keyframes titleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes neonFlicker {
+  0%, 94%, 100% { opacity: 1; }
+  95% { opacity: 0.65; }
+  97% { opacity: 1; }
+  98% { opacity: 0.75; }
+}
+
+@keyframes mcFlipLeft {
+  0%, 100% { transform: scaleX(1) skewY(0deg); }
+  50% { transform: scaleX(0.35) skewY(-8deg); }
+}
+
+@keyframes mcFlipRight {
+  0%, 100% { transform: scaleX(1) skewY(0deg); }
+  50% { transform: scaleX(0.35) skewY(8deg); }
+}
+
+@keyframes mcGemGlow {
+  from { transform: translateY(0); opacity: 0.7; }
+  to { transform: translateY(-2px); opacity: 1; }
+}
+
 @keyframes xrayWave {
   0%, 100% { transform: rotate(0deg); }
   50% { transform: rotate(-28deg); }
@@ -590,9 +710,9 @@ body {
   to { stroke-dashoffset: 0; }
 }
 
-@keyframes mamoPulse {
-  0%, 100% { transform: scale(0.85); opacity: 0.6; }
-  50% { transform: scale(1.12); opacity: 1; }
+@keyframes mamoPress {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(2.2px); }
 }
 
 @keyframes waveFade {
@@ -600,17 +720,37 @@ body {
   50% { opacity: 1; }
 }
 
+@keyframes virusSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes buckyAlign {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-2px); }
+}
+
+@keyframes buckyPulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
 @keyframes dnaSway {
   0%, 100% { transform: scaleX(1); }
-  50% { transform: scaleX(0.6); }
+  50% { transform: scaleX(0.75); }
+}
+
+@keyframes photonStrike {
+  0%, 100% { transform: translate(6px, -6px); opacity: 0; }
+  35%, 65% { transform: translate(0, 0); opacity: 1; }
+}
+
+@keyframes photonBurst {
+  0%, 55% { transform: scale(0.4); opacity: 0; }
+  85% { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(1.4); opacity: 0; }
 }
 
 @keyframes starPulse {
   0%, 100% { transform: scale(0.92) rotate(0deg); }
   50% { transform: scale(1.1) rotate(12deg); }
-}
-
-@keyframes bookFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
 }
