@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>Anatomía · Apuntes Dinamicos de Howdy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=JetBrains+Mono:wght@400;600&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="anato.css" />
+</head>
+<body>
+  <canvas id="ember-canvas" aria-hidden="true"></canvas>
+  <div id="cursor-glow"></div>
+
+  <div class="container" id="top">
+    <div class="top-bar">
+      <a class="back-btn" href="../repaso1.html">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        <span>Atrás</span>
+      </a>
+      <button class="fx-btn" id="toggle-fx" type="button">FX: ON</button>
+    </div>
+
+    <header class="hero">
+      <svg id="eso" class="lucha" viewBox="0 0 200 260" role="img" aria-label="Esqueleto en guardia">
+        <g class="cuerpo" stroke="#f5f5f5" stroke-width="7">
+          <path d="M82 150L62 195l4 48h-18M108 150l30 40-8 52h20"/>
+          <path d="M72 82L46 112l34 10" stroke="#aaa"/>
+          <path fill="#f5f5f5" stroke="none" d="M94 10c-28 0-38 30-20 46l4 14q14 8 34 0l2-12c18-14 10-48-20-48z"/>
+          <path fill="#000" stroke="none" d="M84 34q10-4 12 8-9 9-15 1zM104 34q12-6 14 6-5 10-14 2zM100 47l5 9h-9z"/>
+          <path stroke="#000" stroke-width="2" d="M83 63h27M88 59v9M95 59v10M102 59v9"/>
+          <path stroke-width="6" d="M94 76v68" stroke-dasharray="7 4"/>
+          <path stroke-width="4" d="M68 82q27-8 52 0M92 90q-30 0-25 16M96 90q30 0 25 16M92 102q-28 0-23 16M96 102q28 0 23 16M92 114q-22 0-19 14M96 114q22 0 19 14"/>
+          <path fill="#f5f5f5" stroke-width="3" d="M70 138q10-6 24 8q14-14 26-8q2 20-18 24l-8-8-8 8q-18-4-16-24z"/>
+          <g class="puno"><path d="M116 84l30 30 26-28"/><circle cx="146" cy="114" r="5" fill="#000" stroke-width="3"/><circle cx="178" cy="80" r="11" fill="#f5f5f5"/></g>
+        </g>
+      </svg>
+
+      <div class="centro">
+        <svg class="nervios" viewBox="0 0 200 130" role="img" aria-label="Cerebro observando la pelea">
+          <path fill="#1c0005" d="M100 12C82-2 54 6 54 28C32 30 34 66 62 66C68 84 90 82 100 72C110 82 132 84 138 66C166 66 168 30 146 28C146 6 118-2 100 12Z"/>
+          <path d="M100 14v22M66 30q14-8 18 8t16 6M134 30q-14-8-18 8M60 50q10-4 12 6M140 50q-10-4-12 6"/>
+          <ellipse cx="83" cy="54" rx="11" ry="9" fill="#fff"/><ellipse cx="117" cy="54" rx="11" ry="9" fill="#fff"/>
+          <path class="ojos" stroke="#000" stroke-width="9" d="M83 54h.1M117 54h.1"/>
+          <path class="senal" d="M100 76v50M100 86Q64 88 30 118M100 86q36 2 70 32M100 100l-24 24M100 100l24 24"/>
+        </svg>
+        <h1 class="hero-title">ANATO<span>MÍA</span></h1>
+        <p class="hero-subtitle">Bioimagenología · UMSA</p>
+      </div>
+
+      <svg id="mus" class="lucha" viewBox="0 0 200 260" role="img" aria-label="Sistema muscular en guardia">
+        <g transform="matrix(-1 0 0 1 200 0)"><g class="cuerpo" fill="#b00824" stroke="#ff476c" stroke-width="2">
+          <path d="M80 144q-26 16-26 50l12 6q22-18 30-48zM58 194q-6 26 2 48h-12v8h26l-2-14q8-22-4-40zM102 148q10 34 30 48l14-8q-8-34-30-48zM132 194q2 24-10 48v8h30v-8h-12q14-24 6-52z"/>
+          <path d="M70 82Q42 92 40 112l8 8q18-8 30-24zM44 108q14 18 36 16l2-10-28-12z"/>
+          <path d="M66 80q30-16 58 0l-14 62q-6 14-32 2z"/>
+          <path d="M94 4c-30 0-30 40-16 54l4 16h24l6-16c14-14 12-54-18-54z"/>
+          <path fill="none" d="M94 84v62M68 92q14 24 26 2q14 22 28-4M80 114h28M80 126h27M82 138h23M94 8v20M74 30q20-10 40 0M82 74l12 12 12-12M60 170l22-12M108 164l24 22"/>
+          <ellipse cx="85" cy="38" rx="7" ry="5" fill="#fff"/><ellipse cx="108" cy="38" rx="7" ry="5" fill="#fff"/>
+          <path stroke="#000" stroke-width="4" d="M86 38h.1M109 38h.1M76 28l16 6M117 28l-16 6M86 58q10-6 20 0"/>
+          <g class="puno"><path d="M112 78q22-6 30 14l8 18-10 12q-18-6-32-28zM140 110q10-28 30-36l8 12q-10 24-30 36z"/><circle cx="179" cy="76" r="12"/></g>
+        </g></g>
+      </svg>
+    </header>
+
+    <main>
+      <div class="controles">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" class="search-icon"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="buscar" type="search" placeholder="Buscar tema: cráneo, riñón, corazón…" aria-label="Buscar tema" autocomplete="off">
+        </div>
+        <div class="filtros" role="group" aria-label="Filtrar temas">
+          <button class="filter-pill" data-f="todos" aria-pressed="true">Todos</button>
+          <button class="filter-pill" data-f="bases" aria-pressed="false">Bases</button>
+          <button class="filter-pill" data-f="locomotor" aria-pressed="false">Aparato locomotor</button>
+          <button class="filter-pill" data-f="organos" aria-pressed="false">Órganos y sistemas</button>
+        </div>
+      </div>
+
+      <p id="contador" aria-live="polite"></p>
+      <div id="lista"></div>
+      <p id="vacio" hidden>No hay temas con esa búsqueda. Prueba otra palabra o elige “Todos”.</p>
+    </main>
+
+    <footer class="footer">
+      <span>./repaso1/anato/anato.html</span>
+    </footer>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Navegación móvil">
+    <a class="nav-btn" href="../repaso1.html">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      <span>Atrás</span>
+    </a>
+    <button class="nav-btn active" data-action="top" type="button">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Temas</span>
+    </button>
+    <button class="nav-btn" data-action="search" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>Buscar</span>
+    </button>
+    <button class="nav-btn" data-action="fx" type="button">
+      <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span>Efectos</span>
+    </button>
+  </nav>
+
+  <script src="anato.js"></script>
+</body>
+</html>

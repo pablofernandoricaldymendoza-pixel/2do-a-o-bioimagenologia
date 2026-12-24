@@ -143,15 +143,15 @@ const ITEMS = [
   { name: 'TMB-01: Introducción a la Bioimagenología', path: './tmb-01/', section: '1er', badge: 'TMB-01', icon: ICONS.scanRing },
   { name: 'TMB-02: Física de las Radiaciones', path: './tmb-02/', section: '1er', badge: 'TMB-02', icon: ICONS.atom },
 
-  { name: 'Anatomía Radiológica I', path: './anatoradio/', section: '2do', badge: 'Rayos X', icon: ICONS.xray },
-  { name: 'Bioestadística', path: './bioestadistica/', section: '2do', badge: '2do Año', icon: ICONS.stats },
-  { name: 'Farmacología Aplicada', path: './farmacologia/', section: '2do', badge: '2do Año', icon: ICONS.pill },
-  { name: 'Fisiología y Biofísica', path: './fisio/', section: '2do', badge: '2do Año', icon: ICONS.ecg },
-  { name: 'Mamografía y Densitometría Ósea', path: './mamodenso/', section: '2do', badge: 'Mamografía', icon: ICONS.mamo },
-  { name: 'Patología General', path: './patologia/', section: '2do', badge: 'Virus', icon: ICONS.virus },
-  { name: 'Radio 1', path: './radio1/', section: '2do', badge: 'Bucky Mural', icon: ICONS.bucky },
-  { name: 'Bioquímica Aplicada', path: './radiobio/bioqui/', section: '2do', badge: 'Bioquímica', icon: ICONS.flask },
-  { name: 'Radiobiología y Protección Radiológica', path: './radiobio/', section: '2do', badge: 'Radiobio', icon: ICONS.dna },
+  { name: 'Anatomía Radiológica I', path: 'anatoradio/anatoradio.html', section: '2do', badge: 'Rayos X', icon: ICONS.xray },
+  { name: 'Bioestadística', path: 'bioest/bioest.html', section: '2do', badge: '2do Año', icon: ICONS.stats },
+  { name: 'Farmacología Aplicada', path: 'farmacologia/farmacologia.html', section: '2do', badge: '2do Año', icon: ICONS.pill },
+  { name: 'Fisiología y Biofísica', path: 'fisiobiofis/fisiobiofis.html', section: '2do', badge: '2do Año', icon: ICONS.ecg },
+  { name: 'Mamografía y Densitometría Ósea', path: 'mamodenso/mamodenso.html', section: '2do', badge: 'Mamografía', icon: ICONS.mamo },
+  { name: 'Patología General', path: 'patogen/patogen.html', section: '2do', badge: 'Virus', icon: ICONS.virus },
+  { name: 'Radio 1', path: 'radioI/radioI.html', section: '2do', badge: 'Bucky Mural', icon: ICONS.bucky },
+  { name: 'Bioquímica Aplicada', path: 'bioqui/bioqui.html', section: '2do', badge: 'Bioquímica', icon: ICONS.flask },
+  { name: 'Radiobiología y Protección Radiológica', path: 'radiobio/radiobio.html', section: '2do', badge: 'Radiobio', icon: ICONS.dna },
 
   { name: 'MED-08: Semiología Radiológica Aplicada', path: './med-08/', section: '3er', badge: 'MED-08', icon: ICONS.xray },
   { name: 'MED-09: Salud Pública y Epidemiología', path: './med-09/', section: '3er', badge: 'MED-09', icon: ICONS.stats },
@@ -172,11 +172,10 @@ const ITEMS = [
   { name: 'TMB-19: Electromedicina Aplicada', path: './tmb-19/', section: '4to', badge: 'TMB-19', icon: ICONS.ecg },
   { name: 'TMB-20: Radiología Intervencionista', path: './tmb-20/', section: '4to', badge: 'TMB-20', icon: ICONS.bucky },
 
-  { name: 'Repaso 1er Año', path: './repasar-1er-anio/', section: 'repaso', badge: 'Repaso 1°', featured: true, icon: ICONS.book },
-  { name: 'Repaso 2do Año', path: './repasar-2do-anio/', section: 'repaso', badge: 'Repaso 2°', featured: true, icon: ICONS.book },
-  { name: 'Repaso 3er Año', path: './repasar-3er-anio/', section: 'repaso', badge: 'Repaso 3°', featured: true, icon: ICONS.book },
-  { name: 'Repaso 4to Año', path: './repasar-4to-anio/', section: 'repaso', badge: 'Repaso 4°', featured: true, icon: ICONS.book },
-
+  { name: 'Repaso 1er Año', path: 'repaso1/repaso1.html', section: 'repaso', badge: 'Repaso 1°', featured: true, icon: ICONS.book },
+  { name: 'Repaso 2do Año', path: 'repaso2/repaso2.html', section: 'repaso', badge: 'Repaso 2°', featured: true, icon: ICONS.book },
+  { name: 'Repaso 3er Año', path: 'repaso3/repaso3.html', section: 'repaso', badge: 'Repaso 3°', featured: true, icon: ICONS.book },
+  { name: 'Repaso 4to Año', path: 'repaso4/repaso4.html', section: 'repaso', badge: 'Repaso 4°', featured: true, icon: ICONS.book },
   { name: 'Skills', path: './skills/', section: 'especial', badge: 'Especial', icon: ICONS.star }
 ];
 

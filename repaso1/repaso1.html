@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>Repaso 1er Año · Apuntes Dinamicos de Howdy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=JetBrains+Mono:wght@400;600&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/repaso1.css" />
+</head>
+<body>
+  <canvas id="ember-canvas"></canvas>
+  <div id="cursor-glow"></div>
+
+  <div class="container" id="top">
+    <div class="top-bar">
+      <a href="../index.html" class="back-btn">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        <span>Volver al Inicio</span>
+      </a>
+      <button class="fx-btn" id="toggle-fx" title="Alternar partículas">FX: ON</button>
+    </div>
+
+    <header class="hero">
+      <h1 class="hero-title">REPASO <span>1ER AÑO</span></h1>
+      <p class="hero-notice">Son seleccionados solo temas que se consideran relacionados con 2do año.</p>
+    </header>
+
+    <section class="controls">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" class="search-icon"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search-input" placeholder="Buscar materia o código..." autocomplete="off" />
+      </div>
+    </section>
+
+    <main class="grid" id="cards-grid"></main>
+
+    <footer class="footer">
+      <span>./repaso1/repaso1.html</span>
+    </footer>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Navegación móvil">
+    <a class="nav-btn" href="../index.html">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      <span>Inicio</span>
+    </a>
+    <button class="nav-btn active" data-action="top">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Materias</span>
+    </button>
+    <button class="nav-btn" data-action="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>Buscar</span>
+    </button>
+    <button class="nav-btn" data-action="fx">
+      <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span>Efectos</span>
+    </button>
+  </nav>
+
+  <script src="js/repaso1.js"></script>
+</body>
+</html>

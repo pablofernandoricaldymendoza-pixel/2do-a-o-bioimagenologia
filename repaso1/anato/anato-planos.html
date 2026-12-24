@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>Atlas Interactivo · Planos, Ejes y Términos Anatómicos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=JetBrains+Mono:wght@400;600&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050305;
+      --surface: #14080e;
+      --surface-hover: #240b16;
+      --crimson: #e1062c;
+      --crimson-bright: #ff244d;
+      --crimson-neon: #ff476c;
+      --crimson-glow: rgba(255, 36, 77, 0.58);
+      --border: rgba(255, 36, 77, 0.38);
+      --text: #fff5f7;
+      --text-muted: #b096a0;
+      --font-display: 'Cinzel', serif;
+      --font-ui: 'Rajdhani', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+    }
+
+    body {
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 50% -15%, rgba(255, 36, 77, 0.34), transparent 55%),
+        radial-gradient(circle at 85% 90%, rgba(160, 0, 32, 0.25), transparent 50%),
+        var(--bg);
+    }
+
+    #ember-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #cursor-glow {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 36, 77, 0.24) 0%, rgba(255, 36, 77, 0.08) 38%, transparent 70%);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      #cursor-glow { opacity: 1; }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: clamp(0.6rem, 2vw, 1.25rem);
+      gap: 0.75rem;
+    }
+
+    .viewer-panel {
+      position: relative;
+      height: 45dvh;
+      min-height: 260px;
+      max-height: 520px;
+      background: linear-gradient(165deg, rgba(28, 9, 18, 0.95), rgba(8, 3, 7, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.65), inset 0 0 24px rgba(255, 36, 77, 0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .viewer-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(14, 5, 10, 0.9);
+      border-bottom: 1px solid var(--border);
+      z-index: 5;
+    }
+
+    .app-title {
+      font-family: var(--font-display);
+      font-size: clamp(0.82rem, 2.2vw, 1.05rem);
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-title span {
+      color: var(--crimson-neon);
+      text-shadow: 0 0 14px var(--crimson-glow);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      min-height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(20, 8, 14, 0.9);
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--crimson), #ff2d55);
+      border-color: var(--crimson-neon);
+      color: #fff;
+      box-shadow: 0 0 14px var(--crimson-glow);
+    }
+
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 8px;
+      min-height: 0;
+    }
+
+    .stage-wrap.mode-esquema { grid-template-columns: 1fr; }
+    .stage-wrap.mode-esquema #pane-rx { display: none; }
+    .stage-wrap.mode-rx { grid-template-columns: 1fr; }
+    .stage-wrap.mode-rx #pane-esquema { display: none; }
+
+    .svg-pane {
+      position: relative;
+      background: radial-gradient(circle at 50% 45%, #1d0913 0%, #060306 85%);
+      border: 1px solid rgba(255, 36, 77, 0.26);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #pane-rx::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 28%;
+      background: linear-gradient(to bottom, transparent, rgba(255, 71, 108, 0.16), transparent);
+      animation: rxSweep 3.8s linear infinite;
+      pointer-events: none;
+    }
+
+    .pane-label {
+      position: absolute;
+      top: 7px;
+      left: 9px;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffd6de;
+      background: rgba(14, 5, 10, 0.85);
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .atlas-svg {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: center;
+    }
+
+    .atlas-svg.zoomed {
+      transform: scale(1.14);
+    }
+
+    .dash-flow {
+      stroke-dasharray: 6 5;
+      animation: dashMarch 1.4s linear infinite;
+    }
+
+    .hotspot {
+      cursor: pointer;
+      transition: opacity 0.25s ease, filter 0.25s ease;
+    }
+
+    .hotspot:hover {
+      opacity: 1 !important;
+      filter: drop-shadow(0 0 8px var(--crimson-glow));
+    }
+
+    .hotspot.active {
+      opacity: 1 !important;
+      filter: drop-shadow(0 0 10px var(--crimson-neon)) drop-shadow(0 0 20px var(--crimson-bright));
+      animation: neonPulse 1.3s ease-in-out infinite;
+    }
+
+    .hotspot.active .hl-stroke,
+    .hotspot.active path,
+    .hotspot.active line,
+    .hotspot.active circle,
+    .hotspot.active ellipse,
+    .hotspot.active rect,
+    .hotspot.active polygon {
+      stroke: var(--crimson-neon) !important;
+    }
+
+    .hotspot.active .hl-fill {
+      fill: rgba(255, 71, 108, 0.38) !important;
+    }
+
+    .float-card {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      z-index: 10;
+      background: rgba(18, 6, 12, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--crimson-neon);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7), 0 0 18px var(--crimson-glow);
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .float-card.show {
+      display: flex;
+      animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .float-card-title {
+      font-family: var(--font-display);
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--crimson-neon);
+      margin-bottom: 2px;
+    }
+
+    .float-card-text {
+      font-size: 0.82rem;
+      line-height: 1.34;
+      color: var(--text);
+    }
+
+    .float-close {
+      min-width: 30px;
+      min-height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-hover);
+      color: #fff;
+      font-size: 0.88rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .list-panel {
+      flex: 1;
+      min-height: 50dvh;
+      background: linear-gradient(170deg, rgba(20, 8, 14, 0.92), rgba(8, 4, 7, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cat-bar {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .cat-bar::-webkit-scrollbar { display: none; }
+
+    .cat-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(20, 8, 14, 0.9);
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .cat-btn.active {
+      background: linear-gradient(135deg, var(--crimson), #ff2d55);
+      border-color: var(--crimson-neon);
+      color: #fff;
+      box-shadow: 0 0 16px var(--crimson-glow);
+    }
+
+    .items-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .item-btn {
+      position: relative;
+      width: 100%;
+      min-height: 44px;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: linear-gradient(160deg, rgba(30, 10, 19, 0.92), rgba(10, 4, 8, 0.97));
+      color: var(--text);
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      opacity: 0;
+      animation: cardSlideIn 0.38s ease forwards;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    @media (hover: hover) {
+      .item-btn:hover {
+        transform: translateY(-3px);
+        border-color: var(--crimson-neon);
+        box-shadow: 0 8px 24px rgba(255, 36, 77, 0.26);
+      }
+    }
+
+    .item-btn:active { transform: scale(0.98); }
+
+    .item-btn.active {
+      border-color: var(--crimson-neon);
+      background: linear-gradient(160deg, rgba(64, 10, 26, 0.95), rgba(16, 5, 11, 0.99));
+      box-shadow: 0 0 20px var(--crimson-glow);
+    }
+
+    .item-btn.trap {
+      border-color: rgba(255, 71, 108, 0.65);
+      background: linear-gradient(160deg, rgba(84, 12, 32, 0.92), rgba(16, 4, 9, 0.98));
+    }
+
+    .item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .item-name {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .item-badge {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 36, 77, 0.2);
+      color: #ffd6de;
+      border: 1px solid rgba(255, 36, 77, 0.45);
+      flex-shrink: 0;
+    }
+
+    .item-desc {
+      font-size: 0.86rem;
+      line-height: 1.38;
+      color: var(--text-muted);
+    }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 71, 108, 0.35);
+      transform: scale(0);
+      animation: rippleAnim 0.55s linear;
+      pointer-events: none;
+    }
+
+    @media (max-width: 760px) {
+      .items-list { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .viewer-panel { height: 42dvh; min-height: 230px; }
+      .stage-wrap { grid-template-columns: 1fr; }
+      #pane-rx { display: none; }
+      .stage-wrap.mode-split { grid-template-columns: 1fr 1fr; }
+      .stage-wrap.mode-split #pane-rx { display: flex; }
+      .tab-btn[data-mode="split"] { display: none; }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes cardSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes rxSweep {
+      0% { top: -30%; }
+      100% { top: 110%; }
+    }
+
+    @keyframes dashMarch {
+      to { stroke-dashoffset: -22; }
+    }
+
+    @keyframes neonPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    @keyframes rippleAnim {
+      to { transform: scale(4); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="ember-canvas" aria-hidden="true"></canvas>
+  <div id="cursor-glow"></div>
+
+  <div class="app">
+    <section class="viewer-panel">
+      <div class="viewer-topbar">
+        <div class="app-title">ATLAS <span>HOWDY</span> · PLANOS Y EJES</div>
+        <div class="topbar-actions">
+          <div class="view-tabs" role="tablist">
+            <button class="tab-btn active" data-mode="split">Ambos</button>
+            <button class="tab-btn" data-mode="esquema">Esquema</button>
+            <button class="tab-btn" data-mode="rx">Placa RX</button>
+          </div>
+          <button class="tab-btn" id="toggle-fx" type="button">FX: ON</button>
+        </div>
+      </div>
+
+      <div class="stage-wrap mode-split" id="stage-wrap">
+        <div class="svg-pane" id="pane-esquema">
+          <span class="pane-label">Esquema Anatómico</span>
+          <svg class="atlas-svg" viewBox="0 0 200 260" id="svg-esquema">
+            <g id="body-base" fill="#1c0b13" stroke="#7c3a4e" stroke-width="1.5">
+              <circle cx="100" cy="30" r="16"/>
+              <rect x="93" y="46" width="14" height="12" rx="4"/>
+              <path d="M68 62 Q100 54 132 62 L126 138 Q100 144 74 138 Z"/>
+              <path d="M68 62 L44 114 L38 148 L48 150 L56 118 L74 78 Z"/>
+              <path d="M132 62 L156 114 L162 148 L152 150 L144 118 L126 78 Z"/>
+              <path d="M74 138 L78 232 L92 232 L96 164 L104 164 L108 232 L122 232 L126 138 Z"/>
+              <ellipse cx="83" cy="238" rx="9" ry="5"/>
+              <ellipse cx="117" cy="238" rx="9" ry="5"/>
+            </g>
+
+            <g class="hotspot" data-id="posicion" opacity="0.78">
+              <circle cx="100" cy="30" r="18" fill="none" class="hl-stroke dash-flow" stroke-width="1.6"/>
+              <ellipse cx="42" cy="150" rx="7" ry="10" fill="rgba(255,71,108,0.12)" class="hl-stroke hl-fill" stroke-width="1.6"/>
+              <ellipse cx="158" cy="150" rx="7" ry="10" fill="rgba(255,71,108,0.12)" class="hl-stroke hl-fill" stroke-width="1.6"/>
+            </g>
+
+            <g class="hotspot" data-id="sagital" opacity="0.68">
+              <line x1="100" y1="6" x2="100" y2="250" stroke="#ff476c" stroke-width="2.2" class="hl-stroke dash-flow"/>
+            </g>
+
+            <g class="hotspot" data-id="parasagital" opacity="0.52">
+              <line x1="80" y1="12" x2="80" y2="246" stroke="#ff8fa6" stroke-width="1.8" class="hl-stroke dash-flow"/>
+            </g>
+
+            <g class="hotspot" data-id="coronal" opacity="0.6">
+              <rect x="26" y="68" width="148" height="164" fill="rgba(255,36,77,0.06)" stroke="#ff476c" stroke-width="1.6" class="hl-stroke hl-fill dash-flow"/>
+            </g>
+
+            <g class="hotspot" data-id="transversal" opacity="0.66">
+              <line x1="20" y1="118" x2="180" y2="118" stroke="#ff476c" stroke-width="2.2" class="hl-stroke"/>
+              <ellipse cx="100" cy="118" rx="44" ry="8" fill="rgba(255,36,77,0.14)" class="hl-stroke hl-fill"/>
+            </g>
+
+            <g class="hotspot" data-id="medial_lateral" opacity="0.72">
+              <line x1="100" y1="86" x2="72" y2="86" stroke="#ff476c" stroke-width="1.9" class="hl-stroke"/>
+              <circle cx="92" cy="86" r="3.6" fill="#fff5f7" class="hl-fill"/>
+              <circle cx="72" cy="86" r="3.6" fill="#ff476c" class="hl-fill"/>
+            </g>
+
+            <g class="hotspot" data-id="proximal_distal" opacity="0.72">
+              <circle cx="136" cy="70" r="4.5" fill="#fff5f7" class="hl-fill"/>
+              <circle cx="155" cy="142" r="4.5" fill="#ff476c" class="hl-fill"/>
+              <line x1="136" y1="70" x2="155" y2="142" stroke="#ff476c" stroke-width="1.7" class="hl-stroke dash-flow"/>
+            </g>
+
+            <g class="hotspot" data-id="sup_pro" opacity="0.68">
+              <path d="M36 138 A12 12 0 0 1 52 138" fill="none" stroke="#ff476c" stroke-width="1.9" class="hl-stroke"/>
+              <path d="M148 138 A12 12 0 0 1 164 138" fill="none" stroke="#ff476c" stroke-width="1.9" class="hl-stroke"/>
+            </g>
+
+            <g class="hotspot" data-id="flex_ext" opacity="0.68">
+              <circle cx="51" cy="108" r="6" fill="none" stroke="#ff476c" stroke-width="1.7" class="hl-stroke"/>
+              <path d="M44 100 L51 108 L42 116" fill="none" stroke="#ff476c" stroke-width="1.6" class="hl-stroke"/>
+            </g>
+
+            <g class="hotspot" data-id="abd_add" opacity="0.68">
+              <path d="M150 96 L176 96" fill="none" stroke="#ff476c" stroke-width="1.9" class="hl-stroke"/>
+              <polygon points="178,96 172,92 172,100" fill="#ff476c" class="hl-fill"/>
+            </g>
+
+            <g class="hotspot" data-id="ev_inv" opacity="0.72">
+              <path d="M72 246 Q83 254 94 246" fill="none" stroke="#ff476c" stroke-width="1.9" class="hl-stroke"/>
+              <path d="M106 246 Q117 254 128 246" fill="none" stroke="#ff476c" stroke-width="1.9" class="hl-stroke"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="svg-pane" id="pane-rx">
+          <span class="pane-label">Proyección RX Simulada</span>
+          <svg class="atlas-svg" viewBox="0 0 200 260" id="svg-rx">
+            <g fill="none" stroke="#d4d8dd" stroke-linecap="round" stroke-linejoin="round" opacity="0.88">
+              <ellipse cx="100" cy="30" rx="14" ry="16" fill="#2c3138" stroke="#e2e8f0" stroke-width="2.2"/>
+              <line x1="100" y1="46" x2="100" y2="136" stroke="#f1f5f9" stroke-width="5" stroke-dasharray="6 3"/>
+              <path d="M72 68 Q100 58 128 68" stroke-width="2.8"/>
+              <path d="M74 80 Q100 72 126 80 M76 92 Q100 84 124 92 M78 104 Q100 96 122 104 M82 116 Q100 108 118 116" stroke-width="2"/>
+              <path d="M74 134 Q100 148 126 134 L120 156 Q100 162 80 156 Z" fill="#2a2f36" stroke-width="2.4"/>
+              <line x1="68" y1="64" x2="48" y2="112" stroke-width="4.5"/>
+              <line x1="48" y1="112" x2="42" y2="146" stroke-width="3.2"/>
+              <line x1="132" y1="64" x2="152" y2="112" stroke-width="4.5"/>
+              <line x1="152" y1="112" x2="158" y2="146" stroke-width="3.2"/>
+              <line x1="86" y1="154" x2="84" y2="232" stroke-width="5"/>
+              <line x1="114" y1="154" x2="116" y2="232" stroke-width="5"/>
+            </g>
+
+            <g class="hotspot" data-id="posicion" opacity="0.72">
+              <ellipse cx="42" cy="150" rx="7" ry="10" fill="rgba(255,71,108,0.1)" class="hl-stroke hl-fill" stroke-width="1.6"/>
+              <ellipse cx="158" cy="150" rx="7" ry="10" fill="rgba(255,71,108,0.1)" class="hl-stroke hl-fill" stroke-width="1.6"/>
+            </g>
+            <g class="hotspot" data-id="sagital" opacity="0.6">
+              <line x1="100" y1="6" x2="100" y2="250" stroke="#ff476c" stroke-width="2.2" class="hl-stroke dash-flow"/>
+            </g>
+            <g class="hotspot" data-id="parasagital" opacity="0.5">
+              <line x1="80" y1="12" x2="80" y2="246" stroke="#ff8fa6" stroke-width="1.8" class="hl-stroke dash-flow"/>
+            </g>
+            <g class="hotspot" data-id="coronal" opacity="0.55">
+              <rect x="26" y="68" width="148" height="164" fill="rgba(255,71,108,0.06)" stroke="#ff476c" stroke-width="1.6" class="hl-stroke hl-fill dash-flow"/>
+            </g>
+            <g class="hotspot" data-id="transversal" opacity="0.6">
+              <line x1="20" y1="118" x2="180" y2="118" stroke="#ff476c" stroke-width="2.2" class="hl-stroke"/>
+            </g>
+            <g class="hotspot" data-id="medial_lateral" opacity="0.65">
+              <line x1="100" y1="86" x2="72" y2="86" stroke="#ff476c" stroke-width="1.9" class="hl-stroke"/>
+              <circle cx="92" cy="86" r="3.5" fill="#fff5f7" class="hl-fill"/>
+              <circle cx="72" cy="86" r="3.5" fill="#ff476c" class="hl-fill"/>
+            </g>
+            <g class="hotspot" data-id="proximal_distal" opacity="0.65">
+              <circle cx="136" cy="70" r="4.5" fill="#fff5f7" class="hl-fill"/>
+              <circle cx="155" cy="142" r="4.5" fill="#ff476c" class="hl-fill"/>
+              <line x1="136" y1="70" x2="155" y2="142" stroke="#ff476c" stroke-width="1.6" class="hl-stroke dash-flow"/>
+            </g>
+            <g class="hotspot" data-id="sup_pro" opacity="0.6">
+              <path d="M36 138 A12 12 0 0 1 52 138" fill="none" stroke="#ff476c" stroke-width="1.8" class="hl-stroke"/>
+              <path d="M148 138 A12 12 0 0 1 164 138" fill="none" stroke="#ff476c" stroke-width="1.8" class="hl-stroke"/>
+            </g>
+            <g class="hotspot" data-id="flex_ext" opacity="0.6">
+              <circle cx="51" cy="108" r="6" fill="none" stroke="#ff476c" stroke-width="1.6" class="hl-stroke"/>
+            </g>
+            <g class="hotspot" data-id="abd_add" opacity="0.6">
+              <path d="M150 96 L176 96" fill="none" stroke="#ff476c" stroke-width="1.8" class="hl-stroke"/>
+            </g>
+            <g class="hotspot" data-id="ev_inv" opacity="0.65">
+              <path d="M72 246 Q83 254 94 246" fill="none" stroke="#ff476c" stroke-width="1.8" class="hl-stroke"/>
+              <path d="M106 246 Q117 254 128 246" fill="none" stroke="#ff476c" stroke-width="1.8" class="hl-stroke"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="float-card" id="float-card" role="status" aria-live="polite">
+        <div>
+          <div class="float-card-title" id="float-title"></div>
+          <div class="float-card-text" id="float-text"></div>
+        </div>
+        <button class="float-close" id="float-close" aria-label="Cerrar tarjeta">✕</button>
+      </div>
+    </section>
+
+    <section class="list-panel">
+      <div class="cat-bar" role="tablist">
+        <button class="cat-btn active" data-cat="all">Todos</button>
+        <button class="cat-btn" data-cat="conceptos">Reparos clave</button>
+        <button class="cat-btn" data-cat="relacion">Espacial / Causa-efecto</button>
+        <button class="cat-btn" data-cat="trampa">Trampa de examen</button>
+      </div>
+
+      <div class="items-list" id="items-list"></div>
+    </section>
+  </div>
+
+  <script>
+    const DATA = [
+      { id: 'posicion', cat: 'conceptos', badge: 'Clave', title: 'Posición anatómica estándar', desc: 'Cuerpo humano erecto, con la cabeza, ojos y dedos de los pies dirigidos hacia adelante, y miembros superiores extendidos a los lados con las palmas (cara volar) mirando hacia adelante.', clinical: 'Referencia universal para describir cualquier proyección AP/PA y evitar confusiones de lateralidad en placas.' },
+      { id: 'sagital', cat: 'conceptos', badge: 'Plano', title: 'Plano Sagital (medio)', desc: 'Plano orientado de adelante hacia atrás que divide al cuerpo en dos mitades, derecha e izquierda.', clinical: 'En radiología, el plano sagital medio sirve para centrar el rayo central en cráneo, tórax y columna.' },
+      { id: 'coronal', cat: 'conceptos', badge: 'Plano', title: 'Plano Coronal (frontal)', desc: 'Plano dispuesto de forma paralela a la frente que divide al cuerpo en dos mitades, ventral (anterior) y dorsal (posterior).', clinical: 'Corresponde a la orientación de las placas AP/PA y permite evaluar alineación sin rotación del paciente.' },
+      { id: 'transversal', cat: 'conceptos', badge: 'Plano', title: 'Plano Transversal', desc: 'Plano de orientación horizontal que divide al cuerpo en dos mitades, craneal (superior) y caudal (inferior).', clinical: 'Base directa de los cortes axiales en tomografía computarizada (TC).' },
+      { id: 'medial_lateral', cat: 'conceptos', badge: 'Dirección', title: 'Medial y Lateral', desc: 'Medial indica que una estructura se acerca al plano o eje medio; lateral indica que se aleja de dicho eje medio.', clinical: 'En antebrazo y pierna ayuda a ubicar estructuras cubitales/radiales y tibiales/peroneas.' },
+      { id: 'proximal_distal', cat: 'conceptos', badge: 'Dirección', title: 'Proximal y Distal', desc: 'Proximal señala que un elemento se acerca a la raíz del miembro; distal señala que se aleja de la raíz del miembro.', clinical: 'Esencial para describir fracturas diafisarias, epifisarias y luxaciones en extremidades.' },
+      { id: 'sup_pro', cat: 'conceptos', badge: 'Movimiento', title: 'Supinación y Pronación', desc: 'Supinación es la rotación externa donde la palma mira hacia adelante; pronación es la rotación interna donde la palma mira hacia atrás.', clinical: 'En una RX AP de antebrazo la mano debe estar en supinación para evitar el cruce del radio sobre el cúbito.' },
+      { id: 'sagital', cat: 'relacion', badge: 'Relación', title: 'Ejes de división corporal', desc: 'El plano sagital establece la referencia para medir si una estructura es medial o lateral; el plano coronal establece la separación ventral/dorsal; y el plano transversal establece el límite craneal/caudal.', clinical: 'Usar el plano correcto al describir la ubicación evita errores graves en informes radiológicos.' },
+      { id: 'parasagital', cat: 'relacion', badge: 'Plano', title: 'Plano Parasagital', desc: 'Si un corte vertical se desplaza de forma paralela al plano sagital medio sin pasar exactamente por el centro del cuerpo, se denomina plano parasagital.', clinical: 'Se emplea en cortes laterales de RM y TC para estudiar órbitas, riñones o hemisferios.' },
+      { id: 'flex_ext', cat: 'relacion', badge: 'Ángulo', title: 'Modificación angular en articulaciones', desc: 'La flexión aproxima dos estructuras formando un ángulo decreciente, mientras que la extensión las aleja formando un ángulo creciente.', clinical: 'En proyecciones laterales de codo o rodilla, el grado de flexión modifica la visualización del espacio articular.' },
+      { id: 'abd_add', cat: 'relacion', badge: 'Eje', title: 'Desplazamiento respecto al eje central', desc: 'La abducción separa la estructura del eje del cuerpo, mientras que la aducción la aproxima al eje.', clinical: 'La abducción del brazo despeja la escapulohumeral en estudios de hombro y axila.' },
+      { id: 'ev_inv', cat: 'relacion', badge: 'Pie', title: 'Alteración de la planta del pie', desc: 'La eversión realiza una rotación externa mostrando la planta del pie lateralmente; si el movimiento rota internamente mostrando la planta medialmente, se genera una inversión.', clinical: 'En trauma de tobillo, las maniobras forzadas de inversión/eversión se relacionan con esguinces y fracturas maleolares.' },
+      { id: 'coronal', cat: 'trampa', badge: 'Trampa', title: 'Orientación de palmas y planos', desc: 'En los exámenes se suele colocar erróneamente que las palmas miran hacia atrás o que el plano coronal divide en superior/inferior. Lo correcto es que en posición anatómica las palmas miran hacia adelante, el plano coronal divide obligatoriamente en ventral/dorsal y el plano transversal es el único que divide en craneal/caudal.', clinical: 'Repaso fijo de examen: Palmas adelante · Coronal = anterior/posterior · Transversal = superior/inferior.' }
+    ];
+
+    const listEl = document.getElementById('items-list');
+    const stageWrap = document.getElementById('stage-wrap');
+    const floatCard = document.getElementById('float-card');
+    const floatTitle = document.getElementById('float-title');
+    const floatText = document.getElementById('float-text');
+    const floatClose = document.getElementById('float-close');
+    const tabBtns = document.querySelectorAll('.tab-btn[data-mode]');
+    const catBtns = document.querySelectorAll('.cat-btn');
+    const toggleFxBtn = document.getElementById('toggle-fx');
+    const cursorGlow = document.getElementById('cursor-glow');
+    const svgs = document.querySelectorAll('.atlas-svg');
+
+    let activeCat = 'all';
+    let activeId = null;
+    let fxEnabled = true;
+
+    function renderList() {
+      const filtered = DATA.filter(d => activeCat === 'all' || d.cat === activeCat);
+      listEl.innerHTML = filtered
+        .map((item, i) => `
+          <button type="button" class="item-btn${item.cat === 'trampa' ? ' trap' : ''}${activeId === item.id ? ' active' : ''}" data-id="${item.id}" data-title="${item.title}" data-clinical="${item.clinical}" style="animation-delay:${i * 45}ms">
+            <div class="item-head">
+              <span class="item-name">${item.title}</span>
+              <span class="item-badge">${item.badge}</span>
+            </div>
+            <div class="item-desc">${item.desc}</div>
+          </button>
+        `)
+        .join('');
+
+      listEl.querySelectorAll('.item-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const rect = btn.getBoundingClientRect();
+          const ripple = document.createElement('span');
+          const size = Math.max(rect.width, rect.height);
+          ripple.className = 'ripple';
+          ripple.style.width = `${size}px`;
+          ripple.style.height = `${size}px`;
+          ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+          ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+          btn.appendChild(ripple);
+          setTimeout(() => ripple.remove(), 550);
+          selectItem(btn.dataset.id, btn.dataset.title, btn.dataset.clinical);
+        });
+      });
+    }
+
+    function selectItem(id, customTitle, customClinical) {
+      activeId = id;
+      const entry = DATA.find(d => d.id === id);
+      const title = customTitle || (entry ? entry.title : '');
+      const clinical = customClinical || (entry ? entry.clinical : '');
+
+      document.querySelectorAll('.hotspot').forEach(h => {
+        h.classList.toggle('active', h.dataset.id === id);
+      });
+
+      document.querySelectorAll('.item-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.id === id && (!customTitle || b.dataset.title === customTitle));
+      });
+
+      svgs.forEach(s => s.classList.add('zoomed'));
+
+      if (title && clinical) {
+        floatTitle.textContent = title;
+        floatText.textContent = clinical;
+        floatCard.classList.add('show');
+      }
+    }
+
+    document.querySelectorAll('.hotspot').forEach(h => {
+      h.addEventListener('click', e => {
+        e.stopPropagation();
+        selectItem(h.dataset.id);
+      });
+    });
+
+    floatClose.addEventListener('click', () => {
+      floatCard.classList.remove('show');
+      activeId = null;
+      svgs.forEach(s => s.classList.remove('zoomed'));
+      document.querySelectorAll('.hotspot, .item-btn').forEach(el => el.classList.remove('active'));
+    });
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        stageWrap.classList.remove('mode-split', 'mode-esquema', 'mode-rx');
+        stageWrap.classList.add(`mode-${btn.dataset.mode}`);
+      });
+    });
+
+    catBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        catBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCat = btn.dataset.cat;
+        renderList();
+      });
+    });
+
+    if (cursorGlow && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      window.addEventListener('mousemove', e => {
+        cursorGlow.style.left = `${e.clientX}px`;
+        cursorGlow.style.top = `${e.clientY}px`;
+      }, { passive: true });
+    }
+
+    const canvas = document.getElementById('ember-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initParticles() {
+      const count = window.innerWidth <= 640 ? 28 : 60;
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.1 + 0.6,
+        vy: -(Math.random() * 0.7 + 0.25),
+        vx: (Math.random() - 0.5) * 0.4,
+        alpha: Math.random() * 0.7 + 0.2
+      }));
+    }
+
+    function animate() {
+      if (fxEnabled) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const p of particles) {
+          p.y += p.vy;
+          p.x += p.vx;
+          if (p.y < -10) {
+            p.y = canvas.height + 10;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 52, 92, ${p.alpha})`;
+          ctx.fill();
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    toggleFxBtn.addEventListener('click', () => {
+      fxEnabled = !fxEnabled;
+      toggleFxBtn.textContent = fxEnabled ? 'FX: ON' : 'FX: OFF';
+      canvas.style.opacity = fxEnabled ? '1' : '0';
+      if (cursorGlow) cursorGlow.style.display = fxEnabled ? '' : 'none';
+    });
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initParticles();
+    });
+
+    resizeCanvas();
+    initParticles();
+    renderList();
+    animate();
+  </script>
+</body>
+</html>
