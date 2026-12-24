@@ -1,66 +1,124 @@
 const ITEMS = [
   {
+    name: 'Repasar 1er Año',
+    path: './repasar-1er-anio/',
+    category: 'repaso',
+    badge: 'Destacado',
+    featured: true,
+    icon: `
+      <g class="review-book">
+        <path d="M4 18V6a2 2 0 0 1 2-2h5v14H6a2 2 0 0 0-2 2z"/>
+        <path d="M20 18V6a2 2 0 0 0-2-2h-5v14h5a2 2 0 0 1 2 2z"/>
+      </g>
+      <path class="review-spark" d="M12 1v2M7 2.5l1.2 1.2M17 2.5l-1.2 1.2"/>
+    `
+  },
+  {
     name: 'Anatoradio',
     path: './anatoradio/',
     category: 'materia',
-    badge: 'Materia',
-    icon: '<path d="M12 2v20M5 7h14M7 12h10M6 17h12"/>'
+    badge: 'Rayos X',
+    icon: `
+      <circle cx="12" cy="5.5" r="2.2"/>
+      <line x1="12" y1="8" x2="12" y2="14.5"/>
+      <line x1="8" y1="10.5" x2="12" y2="10"/>
+      <line class="xray-arm" x1="12" y1="10" x2="18.5" y2="8.5"/>
+      <line x1="12" y1="14.5" x2="9" y2="20"/>
+      <line x1="12" y1="14.5" x2="15" y2="20"/>
+      <line class="xray-scan" x1="3" y1="12" x2="21" y2="12"/>
+    `
   },
   {
     name: 'Bioestadística',
     path: './bioestadistica/',
     category: 'materia',
     badge: 'Materia',
-    icon: '<path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/>'
+    icon: `
+      <line x1="4" y1="20" x2="20" y2="20"/>
+      <line class="bar-1" x1="7" y1="18" x2="7" y2="9" stroke="#ff476c" stroke-width="2.6"/>
+      <line class="bar-2" x1="12" y1="18" x2="12" y2="5" stroke="#fff5f7" stroke-width="2.6"/>
+      <line class="bar-3" x1="17" y1="18" x2="17" y2="7" stroke="#ff476c" stroke-width="2.6"/>
+    `
   },
   {
     name: 'Farmacología',
     path: './farmacologia/',
     category: 'materia',
     badge: 'Materia',
-    icon: '<rect x="5" y="9" width="14" height="6" rx="3" transform="rotate(-45 12 12)"/><line x1="9.5" y1="9.5" x2="14.5" y2="14.5"/>'
+    icon: `
+      <g class="pill-float">
+        <rect x="4" y="8.5" width="16" height="7" rx="3.5"/>
+        <line x1="12" y1="8.5" x2="12" y2="15.5" stroke="#ff476c"/>
+      </g>
+    `
   },
   {
     name: 'Fisio',
     path: './fisio/',
     category: 'materia',
     badge: 'Materia',
-    icon: '<path d="M3 12h4l3-7 4 14 3-7h4"/>'
+    icon: `
+      <path d="M2 12h4l2.5-6 3.5 12 3-8 2 2h5" opacity="0.25"/>
+      <path class="ecg-line" d="M2 12h4l2.5-6 3.5 12 3-8 2 2h5"/>
+    `
   },
   {
     name: 'Mamodenso',
     path: './mamodenso/',
     category: 'materia',
     badge: 'Materia',
-    icon: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>'
+    icon: `
+      <circle cx="12" cy="12" r="8.5" opacity="0.45"/>
+      <circle class="mamo-ring" cx="12" cy="12" r="5"/>
+      <circle cx="12" cy="12" r="1.8" fill="#ff476c" stroke="none"/>
+    `
   },
   {
     name: 'Patología',
     path: './patologia/',
     category: 'materia',
     badge: 'Materia',
-    icon: '<circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8"/>'
+    icon: `
+      <g class="path-cell">
+        <circle cx="12" cy="12" r="6"/>
+        <path d="M12 2.5v3.5M12 18v3.5M2.5 12H6M18 12h3.5M5.3 5.3l2.4 2.4M16.3 16.3l2.4 2.4M18.7 5.3l-2.4 2.4M7.7 16.3l-2.4 2.4"/>
+      </g>
+      <circle class="path-dot" cx="12" cy="12" r="2.2"/>
+    `
   },
   {
     name: 'Radio 1',
     path: './radio1/',
     category: 'materia',
     badge: 'Materia',
-    icon: '<circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/>'
+    icon: `
+      <circle cx="12" cy="12" r="2" fill="#ff476c" stroke="none"/>
+      <path class="radio-wave" d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4"/>
+      <path class="radio-wave radio-wave-outer" d="M19.2 4.8a10.2 10.2 0 0 1 0 14.4M4.8 19.2a10.2 10.2 0 0 1 0-14.4"/>
+    `
   },
   {
     name: 'Radiobio / Bioqui',
     path: './radiobio/bioqui/',
     category: 'materia',
     badge: 'Subcarpeta',
-    icon: '<path d="M6 3v6a6 6 0 0 0 12 0V3M6 21v-6a6 6 0 0 1 12 0v6"/>'
+    icon: `
+      <g class="dna-strand">
+        <path d="M7 3c0 5 10 5 10 9s-10 4-10 9"/>
+        <path d="M17 3c0 5-10 5-10 9s10 4 10 9" stroke="#fff5f7"/>
+        <line x1="8.5" y1="6.5" x2="15.5" y2="6.5"/>
+        <line x1="8.5" y1="17.5" x2="15.5" y2="17.5"/>
+      </g>
+    `
   },
   {
     name: 'Skills',
     path: './skills/',
     category: 'especial',
     badge: 'Especial',
-    icon: '<polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9"/>'
+    icon: `
+      <polygon class="star-spin" points="12 2.5 14.9 8.8 21.8 9.6 16.7 14.3 18.1 21.1 12 17.7 5.9 21.1 7.3 14.3 2.2 9.6 9.1 8.8"/>
+    `
   }
 ];
 
@@ -86,7 +144,7 @@ function renderCards() {
   grid.innerHTML = filtered
     .map(
       item => `
-      <a class="card" href="${item.path}">
+      <a class="card${item.featured ? ' featured' : ''}" href="${item.path}">
         <div class="card-top">
           <div class="card-icon">
             <svg viewBox="0 0 24 24">${item.icon}</svg>
@@ -152,14 +210,14 @@ function resizeCanvas() {
 
 function initParticles() {
   const isMobile = window.innerWidth <= 640;
-  const count = isMobile ? 28 : 60;
+  const count = isMobile ? 35 : 75;
   particles = Array.from({ length: count }, () => ({
     x: Math.random() * canvas.width,
     y: Math.random() * canvas.height,
-    r: Math.random() * 2 + 0.6,
-    vy: -(Math.random() * 0.65 + 0.25),
-    vx: (Math.random() - 0.5) * 0.35,
-    alpha: Math.random() * 0.7 + 0.2
+    r: Math.random() * 2.4 + 0.7,
+    vy: -(Math.random() * 0.8 + 0.3),
+    vx: (Math.random() - 0.5) * 0.45,
+    alpha: Math.random() * 0.75 + 0.25
   }));
 }
 
@@ -175,7 +233,7 @@ function animate() {
       }
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255, 33, 71, ${p.alpha})`;
+      ctx.fillStyle = `rgba(255, 52, 92, ${p.alpha})`;
       ctx.fill();
     }
   }
