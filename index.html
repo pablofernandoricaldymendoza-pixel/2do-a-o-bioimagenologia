@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <title>Apuntes Dinamicos de Howdy</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,7 +11,7 @@
 </head>
 <body>
   <canvas id="ember-canvas"></canvas>
-  <div id="custom-cursor"></div>
+  <div id="cursor-glow"></div>
 
   <div class="container" id="top">
     <header class="hero">
@@ -31,19 +31,22 @@
     <section class="controls" id="controls">
       <div class="search-box">
         <svg viewBox="0 0 24 24" class="search-icon"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="search-input" placeholder="Buscar materia o carpeta..." autocomplete="off" />
+        <input type="text" id="search-input" placeholder="Buscar materia, código o carpeta..." autocomplete="off" />
       </div>
 
       <div class="filter-bar" role="tablist">
         <button class="filter-pill active" data-filter="all">Todas</button>
-        <button class="filter-pill" data-filter="materia">Materias</button>
-        <button class="filter-pill" data-filter="repaso">Repaso</button>
+        <button class="filter-pill" data-filter="1er">1er Año</button>
+        <button class="filter-pill" data-filter="2do">2do Año</button>
+        <button class="filter-pill" data-filter="3er">3er Año</button>
+        <button class="filter-pill" data-filter="4to">4to Año</button>
+        <button class="filter-pill" data-filter="repaso">Repasos</button>
         <button class="filter-pill" data-filter="especial">Especiales</button>
         <button class="filter-pill fx-toggle" id="toggle-fx" title="Alternar partículas">FX: ON</button>
       </div>
     </section>
 
-    <main class="grid" id="cards-grid"></main>
+    <main id="sections-container"></main>
 
     <footer class="footer">
       <span>./IA/index.html</span>
