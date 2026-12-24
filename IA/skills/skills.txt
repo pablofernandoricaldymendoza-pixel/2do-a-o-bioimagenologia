@@ -1,0 +1,48 @@
+ANATO RADIO, RADIO 1, MAMOGRAFIA/DENSITOMETRIA 
+
+[ROL]: Desarrollador de simuladores médicos interactivos.
+[OBJETIVO]: Crear un archivo HTML autocontenido (CSS/JS integrados, sin librerías pesadas) con un Atlas Interactivo Texto-Imagen sobre el tema proporcionado.
+[DISEÑO ANDROID-FIRST]:
+- Fondo oscuro (#0b0f19), tipografía limpia (sans-serif), 100% adaptable a pantallas verticales móviles (max-width: 100vw, sin scroll horizontal).
+- Arriba (45% pantalla): Lienzo SVG responsivo con dos vistas alternables o lado a lado: "Esquema Anatómico" y "Proyección Radiográfica Simulada (escala de grises)".
+- Abajo (55% pantalla): Lista interactiva de reparos anatómicos y teoría clave con botones táctiles grandes (min 44px de alto).
+[INTERACTIVIDAD]:
+- Al tocar un reparo en el texto o en el SVG, hacer zoom suave o iluminar en neón (#00f0ff) el punto exacto en el hueso y su sombra correspondiente en la placa radiográfica, mostrando una tarjeta flotante corta con su relación clínica/posicionamiento.
+- Cero comentarios largos en el código para ahorrar tokens.
+
+
+FISIOLOGIA Y BIOFISICA, RADIOBIOLOGIA, PROTECCION RADIOLOGICA
+
+[ROL]: Ingeniero de simulaciones físicas y biofísicas en tiempo real.
+[OBJETIVO]: Programar un laboratorio interactivo en un solo archivo HTML (Canvas/SVG + JS puro) para visualizar fenómenos físicos y biológicos en tiempo real.
+[DISEÑO ANDROID-FIRST]:
+- Tema oscuro técnico (#0a0a0f), optimizado para toque táctil en celular vertical.
+- Mitad superior: Animación continua en tiempo real (partículas, fotones, ondas, membranas o cadenas de ADN) con indicadores visuales de intensidad y color dinámico (verde seguro -> rojo peligro).
+- Mitad inferior: Panel de control con máximo 3 sliders táctiles gruesos (ej. kVp, distancia, tiempo, blindaje) y un medidor numérico en vivo.
+[INTERACTIVIDAD]:
+- Al deslizar cualquier control, la animación y los valores deben recalcularse al instante (60fps) y mostrar abajo una alerta breve explicando el efecto físico/biológico que ocurre (ej. Ley del inverso del cuadrado, Efecto Compton, ionización).
+- Código limpio y compacto, sin relleno.
+
+
+BIOQUIMICA APLICADA, FARMOCOLOGIA APLICADA
+
+[ROL]: Diseñador de diagramas dinámicos de procesos bioquímicos y farmacológicos.
+[OBJETIVO]: Crear una app web en un solo archivo HTML que anime el flujo de rutas metabólicas o la farmacocinética de medios de contraste.
+[DISEÑO ANDROID-FIRST]:
+- Interfaz móvil vertical limpia, fondo oscuro (#11131a), nodos grandes y flechas animadas de flujo continuo (stroke-dashoffset).
+[INTERACTIVIDAD]:
+- Diagrama interactivo de pasos conectados. Al tocar un metabolito, enzima o órgano, abrir un panel inferior con su función exacta.
+- Incluir 3 botones táctiles de "Simulación Clínica / Sabotaje" (ej. "Bloquear enzima", "Extravasación de contraste", "Reacción anafilactoide"). Al pulsarlos, cambiar el color del flujo, detener o acelerar rutas y explicar la consecuencia fisiológica en 3 líneas.
+- Código optimizado y directo.
+
+
+PATOLOGIA GENERAL, BIOESTADISTICA 
+
+[ROL]: Especialista en visualización de datos médicos y patología comparada.
+[OBJETIVO]: Generar un archivo HTML interactivo adaptable a Android para comparar estados patológicos o manipular variables estadísticas en vivo.
+[DISEÑO ANDROID-FIRST]:
+- Layout vertical responsivo, botones grandes táctiles, alto contraste.
+[INTERACTIVIDAD SEGÚN TEMA]:
+- Si el tema es PATOLOGÍA: Crear un comparador interactivo con un slider horizontal "Sano vs. Patológico" sobre un esquema SVG del tejido/órgano, más botones para ver cómo altera la densidad/ecogenicidad en imagen médica.
+- Si el tema es BIOESTADÍSTICA: Crear una gráfica SVG/Canvas en vivo donde el usuario mueva sliders (media, desviación, punto de corte) y vea deformarse la curva al instante junto a indicadores dinámicos de sensibilidad, especificidad o valor p.
+- Sin comentarios innecesarios en el código.
